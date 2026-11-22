@@ -1074,26 +1074,26 @@ ev_debug_load_block_original_text (EvView *view,
      * Cari:
      * text_original="..."
      */
-	p = strstr (contents, "text_translate=\"");
+    p = strstr(contents, "text_translate=\"");
 
-	if (p) {
-	    p += strlen ("text_translate=\"");
+    if (p) {
+        p += strlen("text_translate=\"");
 
-	    /* akhir isi: newline pertama setelah p, atau akhir string */
-	    const char *eol = strchr (p, '\n');
-	    if (!eol)
-	        eol = p + strlen (p);
+        end = p;
 
-	    /* mundur dari eol sampai ketemu kutip penutup */
-	    end = eol;
-	    while (end > p && end[-1] != '"')
-	        end--;
+        while (*end) {
+            if (*end == '"' && (end[1] == '\n' || end[1] == '\r' || end[1] == '\0')) {
+                break;
+            }
+            end++;
+        }
 
-	    if (end > p) {
-	        /* end[-1] adalah kutip penutup, jadi panjang isi = (end - 1) - p */
-	        text = g_strndup (p, (end - 1) - p);
-	    }
-	}
+        if (*end == '"') {
+            //printf("%.*s\n", (int)(end - p), p);
+            text = g_strndup (p, (int)(end - p));
+        }
+    }
+
 
     g_free (contents);
     g_free (filename);
@@ -1119,9 +1119,6 @@ ev_debug_draw_wrapped_text (cairo_t       *cr,
     if (!text || !*text)
         return;
 
-    /*
-     * Font text overlay.
-     */
     cairo_select_font_face (
         cr,
         "Sans",
@@ -1134,7 +1131,6 @@ ev_debug_draw_wrapped_text (cairo_t       *cr,
     cursor_y = y + line_height;
 
     words = g_strsplit_set (text, " \t\r\n", -1);
-
     line = g_strdup ("");
 
     for (i = 0; words[i] != NULL; i++) {
@@ -1151,18 +1147,16 @@ ev_debug_draw_wrapped_text (cairo_t       *cr,
                                  line,
                                  words[i]);
         else
-            candidate =
-                g_strdup (words[i]);
+            candidate = g_strdup (words[i]);
 
         cairo_text_extents (cr, candidate, &extents);
 
-        /*
-         * Kalau baris sudah melebihi lebar overlay,
-         * gambar baris lama lalu mulai baris baru.
-         */
         if (extents.width > width - 10.0 &&
             line[0]) {
 
+            /*
+             * Gambar baris lama.
+             */
             cairo_move_to (cr,
                            x + 5.0,
                            cursor_y);
@@ -1179,20 +1173,12 @@ ev_debug_draw_wrapped_text (cairo_t       *cr,
             g_free (line);
             line = candidate;
         }
-
-        /*
-         * Jangan menggambar keluar dari tinggi overlay.
-         */
-        if (cursor_y > y + height - 2.0)
-            break;
     }
 
     /*
      * Gambar baris terakhir.
      */
-    if (line[0] &&
-        cursor_y <= y + height - 2.0) {
-
+    if (line[0]) {
         cairo_move_to (cr,
                        x + 5.0,
                        cursor_y);
@@ -1203,6 +1189,7 @@ ev_debug_draw_wrapped_text (cairo_t       *cr,
     g_free (line);
     g_strfreev (words);
 }
+
 
 static void
 ev_debug_draw_one_block (EvPageCache  *cache,

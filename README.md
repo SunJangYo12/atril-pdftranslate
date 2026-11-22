@@ -19,3 +19,10 @@ python3 translate.py
 NOTE: server google translate harus udah jalan dan bisa diakses dengan
 telnet <ip> 9090 lalu atur ROOT_PATH dan ip di translate.py
 ```
+
+# Navigasi
+```
+1. double klik kiri    = memilih overlay untuk discroll atau edit
+2. klik tengah(scroll) = edit overlay drag beserta textnya
+3. klik kanan          = opsi
+```

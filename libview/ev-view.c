@@ -4535,13 +4535,7 @@ ev_view_button_press_event (GtkWidget      *widget,
 			}
 
 			if (ev_view_point_in_translate_overlay (view, event->x, event->y)) {
-			    view->overlay_in_drag = TRUE;
-
-			    view->overlay_drag_start_x = event->x;
-			    view->overlay_drag_start_y = event->y;
-
-			    view->overlay_drag_rect = view->translate_rect;
-
+                gtk_widget_queue_draw(widget);
 			    return TRUE;
 			}
 
@@ -4607,6 +4601,18 @@ ev_view_button_press_event (GtkWidget      *widget,
 		}
 			return TRUE;
 		case 2:
+			if (ev_view_point_in_translate_overlay (view, event->x, event->y)) {
+			    view->overlay_in_drag = TRUE;
+
+			    view->overlay_drag_start_x = event->x;
+			    view->overlay_drag_start_y = event->y;
+
+			    view->overlay_drag_rect = view->translate_rect;
+
+                printf("DRAGGGG\n");
+			    return TRUE;
+			}
+
 			/* use root coordinates as reference point because
 			 * scrolling changes window relative coordinates */
 			view->drag_info.start.x = event->x_root;
@@ -4616,6 +4622,7 @@ ev_view_button_press_event (GtkWidget      *widget,
 
 			ev_view_set_cursor (view, EV_VIEW_CURSOR_DRAG);
 			ev_view_set_focused_element_at_location (view, event->x, event->y);
+
 			return TRUE;
 		case 3:
 			if (ev_view_point_in_translate_overlay (view,
